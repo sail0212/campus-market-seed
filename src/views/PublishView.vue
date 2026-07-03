@@ -9,6 +9,7 @@ import { createGroupBuy, updateGroupBuy, getGroupBuyById, type GroupBuyFormData 
 import { createErrand, updateErrand, getErrandById, type ErrandFormData } from '@/api/errand'
 import FormField from '@/components/FormField.vue'
 import { useUserStore } from '@/stores/user'
+import { useAuthStore } from '@/stores/auth'
 
 // 校园常用地点快捷选择
 const CAMPUS_LOCATIONS = [
@@ -19,6 +20,7 @@ const CAMPUS_LOCATIONS = [
 ]
 
 const userStore = useUserStore()
+const authStore = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -291,7 +293,7 @@ function parseSpecs(str: string): Record<string, string> {
 }
 
 // ===== 草稿功能 =====
-const draftKey = computed(() => `draft_${activeType.value}${isEdit.value ? '_edit_' + editId.value : ''}`)
+const draftKey = computed(() => `draft_${authStore.userId}_${activeType.value}${isEdit.value ? '_edit_' + editId.value : ''}`)
 
 function saveDraft() {
   if (isEdit.value) return // 编辑模式不自动保存草稿

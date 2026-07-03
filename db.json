@@ -2250,7 +2250,9 @@
       "avatar": "",
       "content": "同学你好，高等数学那本书还在吗？",
       "time": "2026-06-28T15:30:00Z",
-      "unread": true
+      "unread": true,
+      "userId": 1,
+      "type": "private"
     },
     {
       "id": 2,
@@ -2258,7 +2260,9 @@
       "avatar": "",
       "content": "好的，明天下午3点食堂门口见",
       "time": "2026-06-28T14:00:00Z",
-      "unread": false
+      "unread": false,
+      "userId": 1,
+      "type": "private"
     },
     {
       "id": 3,
@@ -2266,7 +2270,9 @@
       "avatar": "",
       "content": "可以的，我放在北门保安室了，你随时去拿",
       "time": "2026-06-27T20:00:00Z",
-      "unread": true
+      "unread": true,
+      "userId": 1,
+      "type": "private"
     },
     {
       "id": 4,
@@ -2274,7 +2280,9 @@
       "avatar": "",
       "content": "谢谢！祝你考研顺利💪",
       "time": "2026-06-27T18:00:00Z",
-      "unread": false
+      "unread": false,
+      "userId": 1,
+      "type": "private"
     },
     {
       "id": 5,
@@ -2282,7 +2290,9 @@
       "avatar": "",
       "content": "您的商品「高等数学」已通过审核，展示在二手交易页面",
       "time": "2026-06-26T10:00:00Z",
-      "unread": false
+      "unread": false,
+      "userId": 1,
+      "type": "private"
     }
   ],
   "comments": [
@@ -2405,6 +2415,170 @@
       "author": "张同学",
       "content": "找到了！在图书馆服务台，太感谢了🙏",
       "time": "2026-06-28T15:00:00Z"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "studentId": "2024001",
+      "name": "小明",
+      "avatar": "",
+      "school": "某某大学",
+      "department": "计算机科学与技术学院",
+      "grade": "2024级",
+      "password": "password123",
+      "phone": "13800138000",
+      "email": "xiaoming@university.edu.cn",
+      "bio": "热爱生活，喜欢分享~",
+      "createdAt": "2026-01-01T00:00:00Z"
+    },
+    {
+      "id": 2,
+      "studentId": "2024002",
+      "name": "小红",
+      "avatar": "",
+      "school": "某某大学",
+      "department": "外国语学院",
+      "grade": "2024级",
+      "password": "password123",
+      "phone": "",
+      "email": "",
+      "bio": "",
+      "createdAt": "2026-01-15T00:00:00Z"
+    },
+    {
+      "studentId": "2024180736",
+      "name": "sail",
+      "password": "15963248xbf",
+      "avatar": "",
+      "school": "",
+      "department": "",
+      "grade": "",
+      "phone": "",
+      "email": "",
+      "bio": "",
+      "createdAt": "2026-07-03T01:40:09.955Z",
+      "id": 3
+    }
+  ],
+  "transactions": [
+    {
+      "id": 1,
+      "userId": 1,
+      "itemType": "trade",
+      "itemId": 1,
+      "itemTitle": "高等数学第七版",
+      "role": "buyer",
+      "counterparty": "大四学长",
+      "amount": 25,
+      "status": "completed",
+      "createdAt": "2026-07-01T10:00:00Z"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "itemType": "trade",
+      "itemId": 3,
+      "itemTitle": "iPad Pro 2024",
+      "role": "seller",
+      "counterparty": "大二学弟",
+      "amount": 3200,
+      "status": "completed",
+      "createdAt": "2026-06-28T14:00:00Z"
+    },
+    {
+      "id": 3,
+      "userId": 1,
+      "itemType": "groupBuy",
+      "itemId": 1,
+      "itemTitle": "南门火锅5人拼",
+      "role": "buyer",
+      "counterparty": "吃货小王",
+      "amount": 68,
+      "status": "completed",
+      "createdAt": "2026-06-25T18:00:00Z"
+    },
+    {
+      "id": 4,
+      "userId": 1,
+      "itemType": "errand",
+      "itemId": 2,
+      "itemTitle": "代取快递",
+      "role": "seller",
+      "counterparty": "学妹小李",
+      "amount": 5,
+      "status": "completed",
+      "createdAt": "2026-06-20T12:00:00Z"
+    },
+    {
+      "id": 5,
+      "userId": 1,
+      "itemType": "lostFound",
+      "itemId": 1,
+      "itemTitle": "校园卡寻找",
+      "role": "buyer",
+      "counterparty": "好心人",
+      "amount": 0,
+      "status": "completed",
+      "createdAt": "2026-07-02T08:00:00Z"
+    }
+  ],
+  "systemNotifications": [
+    {
+      "id": 1,
+      "title": "欢迎使用校园轻集市",
+      "content": "你可以在这里发布二手商品、失物招领、拼单搭子和跑腿委托。",
+      "time": "2026-06-01T00:00:00Z",
+      "read": false,
+      "userId": 1
+    },
+    {
+      "id": 2,
+      "title": "功能提示",
+      "content": "收藏的信息可以在个人中心中查看，记得常来看看哦～",
+      "time": "2026-06-15T00:00:00Z",
+      "read": false,
+      "userId": 1
+    },
+    {
+      "id": 3,
+      "title": "安全提醒",
+      "content": "线下交易请注意人身和财产安全，建议选择校内公共场所进行当面交易。",
+      "time": "2026-07-01T00:00:00Z",
+      "read": true,
+      "userId": 1
+    },
+    {
+      "id": 4,
+      "title": "版本更新",
+      "content": "校园轻集市 v1.0 已上线，新增认证系统和用户中心功能。",
+      "time": "2026-07-03T00:00:00Z",
+      "read": false,
+      "userId": 1
+    }
+  ],
+  "feedbacks": [
+    {
+      "id": 1,
+      "userId": 1,
+      "userName": "小明",
+      "type": "bug",
+      "content": "发布页面图片上传偶尔失败，刷新后恢复。",
+      "status": "pending",
+      "contact": "微信：test123",
+      "reply": "",
+      "createdAt": "2026-07-01T12:00:00Z"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "userName": "小明",
+      "type": "suggestion",
+      "content": "希望增加按校区筛选的功能，方便就近交易。",
+      "status": "processing",
+      "contact": "",
+      "reply": "感谢建议，我们会认真考虑！",
+      "createdAt": "2026-07-02T16:00:00Z"
     }
   ]
 }

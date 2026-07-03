@@ -4,6 +4,10 @@ export type { TradeItem, TradeFormData } from '@/api/trade'
 export type { LostFoundItem, LostFoundFormData } from '@/api/lostFound'
 export type { GroupBuyItem, GroupBuyParticipant, GroupBuyFormData } from '@/api/groupBuy'
 export type { ErrandItem, ErrandFormData } from '@/api/errand'
+export type { UserRecord, LoginForm, RegisterForm } from '@/api/auth'
+export type { TransactionItem, TransactionFormData } from '@/api/transaction'
+export type { SystemNotification, PrivateMessage } from '@/api/message'
+export type { FeedbackItem, FeedbackFormData } from '@/api/feedback'
 
 /** 发布内容类型 */
 export type PublishType = 'trade' | 'lostFound' | 'groupBuy' | 'errand'

@@ -1,33 +1,35 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '@/stores/user'
+import { useAuthStore } from '@/stores/auth'
 import { useFavoriteStore } from '@/stores/favorite'
 import { getTrades, type TradeItem } from '@/api/trade'
 import EmptyState from '@/components/EmptyState.vue'
 import { formatTime } from '@/utils/format'
 
 const router = useRouter()
-const userStore = useUserStore()
+const authStore = useAuthStore()
 const favoriteStore = useFavoriteStore()
 
-// 当前活跃的 tab
 const activeTab = ref<'published' | 'favorites'>('published')
-
-// 我的发布 - 从二手交易中筛选当前用户发布的
 const myPublished = ref<TradeItem[]>([])
 const loadingPublished = ref(false)
 
 onMounted(async () => {
-  // 获取我的发布
+  // 未登录则跳转
+  if (!authStore.isLoggedIn) {
+    router.replace('/login')
+    return
+  }
+
   loadingPublished.value = true
   try {
     const res = await getTrades()
     myPublished.value = res.data.filter(
-      (item) => item.publisher === userStore.user.name,
+      (item) => item.publisher === authStore.user?.name,
     )
-  } catch (e) {
-    console.error('获取我的发布失败', e)
+  } catch {
+    // 静默失败
   } finally {
     loadingPublished.value = false
   }
@@ -40,33 +42,55 @@ function goTradeDetail(id: number) {
 function removeFav(id: number) {
   favoriteStore.removeFavorite(id, 'trade')
 }
+
+// ===== 菜单导航 =====
+function goMyPosts() {
+  router.push('/my-posts')
+}
+function goTransactions() {
+  router.push('/transactions')
+}
+function goMessages() {
+  router.push('/message')
+}
+function goSettings() {
+  router.push('/settings')
+}
+function goHelpFeedback() {
+  router.push('/help-feedback')
+}
+
+function handleLogout() {
+  authStore.logout()
+  router.push('/login')
+}
 </script>
 
 <template>
   <div class="user-view">
     <h2 class="page-title">个人中心</h2>
 
-    <!-- ===== 用户资料卡片 ===== -->
+    <!-- 用户资料卡片 -->
     <div class="user-card card">
       <div class="user-header">
         <span class="avatar">👤</span>
         <div class="user-info">
-          <h3>{{ userStore.user.name || '未登录' }}</h3>
-          <p>{{ userStore.user.school }}</p>
-          <p class="user-department">{{ userStore.user.department }} · {{ userStore.user.grade }}</p>
+          <h3>{{ authStore.displayName }}</h3>
+          <p>{{ authStore.user?.school || '某某大学' }}</p>
+          <p class="user-department">{{ authStore.user?.department || '' }} · {{ authStore.user?.grade || '' }}</p>
         </div>
       </div>
       <div class="stats">
         <div class="stat">
-          <span class="num">{{ userStore.user.published }}</span>
+          <span class="num">{{ authStore.userStats.published }}</span>
           <span class="lbl">发布</span>
         </div>
         <div class="stat">
-          <span class="num">{{ userStore.user.sold }}</span>
+          <span class="num">{{ authStore.userStats.sold }}</span>
           <span class="lbl">卖出</span>
         </div>
         <div class="stat">
-          <span class="num">{{ userStore.user.bought }}</span>
+          <span class="num">{{ authStore.userStats.bought }}</span>
           <span class="lbl">买入</span>
         </div>
         <div class="stat">
@@ -76,7 +100,7 @@ function removeFav(id: number) {
       </div>
     </div>
 
-    <!-- ===== Tab 切换 ===== -->
+    <!-- Tab 切换 -->
     <div class="tab-bar">
       <button
         class="tab-btn"
@@ -94,7 +118,7 @@ function removeFav(id: number) {
       </button>
     </div>
 
-    <!-- ===== 我的发布 ===== -->
+    <!-- 我的发布 -->
     <div v-if="activeTab === 'published'" class="tab-content">
       <div v-if="loadingPublished" class="loading">加载中…</div>
 
@@ -102,7 +126,6 @@ function removeFav(id: number) {
         v-else-if="myPublished.length === 0"
         icon="📦"
         text="暂无发布记录"
-        hint="去发布页面发布你的第一条信息吧"
       />
 
       <div v-else class="item-list">
@@ -118,23 +141,22 @@ function removeFav(id: number) {
               {{ item.status === 'open' ? '进行中' : '已关闭' }}
             </span>
           </div>
-          <p v-if="item.desc" class="pub-desc">{{ item.desc }}</p>
           <div class="pub-meta">
             <span class="pub-price">¥{{ item.price }}</span>
             <span>{{ item.category }}</span>
             <span>{{ formatTime(item.publishTime) }}</span>
           </div>
         </div>
+        <button class="manage-link" @click="goMyPosts">📋 管理全部发布 →</button>
       </div>
     </div>
 
-    <!-- ===== 我的收藏 ===== -->
+    <!-- 我的收藏 -->
     <div v-if="activeTab === 'favorites'" class="tab-content">
       <EmptyState
         v-if="favoriteStore.favorites.length === 0"
         icon="❤️"
         text="暂无收藏"
-        hint="去列表页面收藏你感兴趣的信息吧"
       />
 
       <div v-else class="item-list">
@@ -155,9 +177,9 @@ function removeFav(id: number) {
       </div>
     </div>
 
-    <!-- ===== 账户设置入口 ===== -->
+    <!-- 功能菜单 -->
     <div class="menu-card card">
-      <div class="menu-item">
+      <div class="menu-item" @click="goTransactions">
         <span class="menu-icon">📋</span>
         <div class="menu-text">
           <span class="menu-label">交易记录</span>
@@ -165,7 +187,7 @@ function removeFav(id: number) {
         </div>
         <span class="arrow">›</span>
       </div>
-      <div class="menu-item">
+      <div class="menu-item" @click="goMessages">
         <span class="menu-icon">💬</span>
         <div class="menu-text">
           <span class="menu-label">我的消息</span>
@@ -173,7 +195,7 @@ function removeFav(id: number) {
         </div>
         <span class="arrow">›</span>
       </div>
-      <div class="menu-item">
+      <div class="menu-item" @click="goSettings">
         <span class="menu-icon">⚙️</span>
         <div class="menu-text">
           <span class="menu-label">账户设置</span>
@@ -181,7 +203,7 @@ function removeFav(id: number) {
         </div>
         <span class="arrow">›</span>
       </div>
-      <div class="menu-item">
+      <div class="menu-item" @click="goHelpFeedback">
         <span class="menu-icon">❓</span>
         <div class="menu-text">
           <span class="menu-label">帮助与反馈</span>
@@ -191,7 +213,7 @@ function removeFav(id: number) {
       </div>
     </div>
 
-    <button class="logout-btn" @click="userStore.logout()">退出登录</button>
+    <button class="logout-btn" @click="handleLogout">退出登录</button>
   </div>
 </template>
 
@@ -202,59 +224,30 @@ function removeFav(id: number) {
   margin-bottom: 16px;
 }
 
-/* ===== 用户卡片 ===== */
-.user-card {
-  margin-bottom: 16px;
-}
+/* 用户卡片 */
+.user-card { margin-bottom: 16px; }
 .user-header {
   display: flex;
   align-items: center;
   gap: 14px;
   margin-bottom: 20px;
 }
-.avatar {
-  font-size: 52px;
-}
-.user-info h3 {
-  font-size: 18px;
-  font-weight: 600;
-}
-.user-info p {
-  font-size: 13px;
-  color: #909399;
-}
-.user-department {
-  font-size: 12px !important;
-  color: #909399;
-}
+.avatar { font-size: 52px; }
+.user-info h3 { font-size: 18px; font-weight: 600; }
+.user-info p { font-size: 13px; color: #909399; }
+.user-department { font-size: 12px !important; color: #909399; }
 .stats {
   display: flex;
   justify-content: space-around;
   padding-top: 16px;
   border-top: 1px solid #ebeef5;
 }
-.stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.num {
-  font-size: 22px;
-  font-weight: 700;
-  color: #07c160;
-}
-.lbl {
-  font-size: 12px;
-  color: #909399;
-}
+.stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.num { font-size: 22px; font-weight: 700; color: #07c160; }
+.lbl { font-size: 12px; color: #909399; }
 
-/* ===== Tab 切换 ===== */
-.tab-bar {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-}
+/* Tab */
+.tab-bar { display: flex; gap: 8px; margin-bottom: 16px; }
 .tab-btn {
   flex: 1;
   padding: 10px 16px;
@@ -272,28 +265,16 @@ function removeFav(id: number) {
   color: #07c160;
   font-weight: 600;
 }
-.tab-btn:hover:not(.active) {
-  border-color: #07c160;
-  color: #07c160;
-}
 
-.tab-content {
-  margin-bottom: 16px;
-}
+.tab-content { margin-bottom: 16px; }
 
-/* ===== 发布列表 ===== */
-.item-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+/* 发布列表 */
+.item-list { display: flex; flex-direction: column; gap: 10px; }
 .pub-item {
   cursor: pointer;
   transition: box-shadow 0.15s;
 }
-.pub-item:hover {
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
-}
+.pub-item:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.1); }
 .pub-top {
   display: flex;
   justify-content: space-between;
@@ -301,11 +282,7 @@ function removeFav(id: number) {
   gap: 8px;
   margin-bottom: 6px;
 }
-.pub-top h4 {
-  font-size: 15px;
-  font-weight: 600;
-  flex: 1;
-}
+.pub-top h4 { font-size: 15px; font-weight: 600; flex: 1; }
 .pub-status {
   font-size: 11px;
   padding: 2px 8px;
@@ -313,23 +290,8 @@ function removeFav(id: number) {
   font-weight: 500;
   white-space: nowrap;
 }
-.pub-status.open {
-  background: #e8f8ef;
-  color: #07c160;
-}
-.pub-status.closed {
-  background: #f0f0f0;
-  color: #909399;
-}
-.pub-desc {
-  font-size: 13px;
-  color: #606266;
-  margin-bottom: 8px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
+.pub-status.open { background: #e8f8ef; color: #07c160; }
+.pub-status.closed { background: #f0f0f0; color: #909399; }
 .pub-meta {
   display: flex;
   gap: 12px;
@@ -338,46 +300,33 @@ function removeFav(id: number) {
   padding-top: 8px;
   border-top: 1px solid #f0f0f0;
 }
-.pub-price {
-  font-weight: 700;
+.pub-price { font-weight: 700; color: #07c160; font-size: 14px; }
+.manage-link {
+  display: block;
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  background: #f5f6fa;
+  border: 1px dashed #e4e7ed;
   color: #07c160;
   font-size: 14px;
+  cursor: pointer;
+  margin-top: 4px;
 }
+.manage-link:hover { background: #e8f8ef; }
 
-/* ===== 收藏列表 ===== */
+/* 收藏列表 */
 .fav-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
-.fav-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
-.fav-type-badge {
-  font-size: 22px;
-  flex-shrink: 0;
-}
-.fav-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.fav-title {
-  font-size: 15px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.fav-time {
-  font-size: 12px;
-  color: #909399;
-}
+.fav-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.fav-type-badge { font-size: 22px; flex-shrink: 0; }
+.fav-text { display: flex; flex-direction: column; min-width: 0; }
+.fav-title { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fav-time { font-size: 12px; color: #909399; }
 .remove-fav-btn {
   font-size: 12px;
   padding: 4px 12px;
@@ -385,21 +334,13 @@ function removeFav(id: number) {
   background: #f5f6fa;
   color: #909399;
   cursor: pointer;
-  transition: all 0.15s;
   border: 1px solid transparent;
   white-space: nowrap;
 }
-.remove-fav-btn:hover {
-  border-color: #f56c6c;
-  color: #f56c6c;
-  background: #fff5f5;
-}
+.remove-fav-btn:hover { border-color: #f56c6c; color: #f56c6c; background: #fff5f5; }
 
-/* ===== 菜单 ===== */
-.menu-card {
-  margin-bottom: 24px;
-  padding: 0;
-}
+/* 菜单 */
+.menu-card { margin-bottom: 24px; padding: 0; }
 .menu-item {
   display: flex;
   align-items: center;
@@ -408,34 +349,15 @@ function removeFav(id: number) {
   border-bottom: 1px solid #ebeef5;
   cursor: pointer;
 }
-.menu-item:last-child {
-  border-bottom: none;
-}
-.menu-item:hover {
-  background: #fafafa;
-}
-.menu-icon {
-  font-size: 22px;
-}
-.menu-text {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-.menu-label {
-  font-size: 15px;
-  font-weight: 500;
-}
-.menu-desc {
-  font-size: 12px;
-  color: #909399;
-}
-.arrow {
-  font-size: 20px;
-  color: #c0c4cc;
-}
+.menu-item:last-child { border-bottom: none; }
+.menu-item:hover { background: #fafafa; }
+.menu-icon { font-size: 22px; }
+.menu-text { flex: 1; display: flex; flex-direction: column; }
+.menu-label { font-size: 15px; font-weight: 500; }
+.menu-desc { font-size: 12px; color: #909399; }
+.arrow { font-size: 20px; color: #c0c4cc; }
 
-/* ===== 退出按钮 ===== */
+/* 退出 */
 .logout-btn {
   width: 100%;
   padding: 12px;
@@ -445,17 +367,8 @@ function removeFav(id: number) {
   font-size: 15px;
   color: #606266;
   cursor: pointer;
-  transition: all 0.15s;
 }
-.logout-btn:hover {
-  color: #f56c6c;
-  border-color: #f56c6c;
-}
+.logout-btn:hover { color: #f56c6c; border-color: #f56c6c; }
 
-.loading {
-  text-align: center;
-  padding: 60px;
-  color: #909399;
-  font-size: 14px;
-}
+.loading { text-align: center; padding: 60px; color: #909399; font-size: 14px; }
 </style>

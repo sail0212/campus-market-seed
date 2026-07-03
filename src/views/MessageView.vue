@@ -1,8 +1,34 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
+import { useAuthStore } from '@/stores/auth'
+import { useMessageStore } from '@/stores/message'
 import { useAppStore } from '@/stores/app'
+import LoadingState from '@/components/LoadingState.vue'
 
-const store = useAppStore()
-const messages = store.messages
+const authStore = useAuthStore()
+const messageStore = useMessageStore()
+const appStore = useAppStore()
+
+onMounted(() => {
+  if (authStore.userId) {
+    messageStore.fetchAll(authStore.userId)
+  }
+})
+
+function formatMsgTime(time: string) {
+  try {
+    const d = new Date(time)
+    const now = new Date()
+    const diff = now.getTime() - d.getTime()
+    if (diff < 60000) return '刚刚'
+    if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`
+    if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`
+    if (diff < 2592000000) return `${Math.floor(diff / 86400000)}天前`
+    return d.toLocaleDateString('zh-CN')
+  } catch {
+    return time
+  }
+}
 </script>
 
 <template>
@@ -12,24 +38,42 @@ const messages = store.messages
       <p class="page-desc">查看系统通知、收藏提醒和互动消息</p>
     </div>
 
-    <!-- 系统通知区域 -->
+    <!-- 系统通知 -->
     <div class="notice-section">
-      <h3 class="section-title">📢 系统通知</h3>
-      <div class="notice-card card">
-        <article class="notice-item">
-          <h4>欢迎使用校园轻集市</h4>
-          <p>你可以在这里发布二手商品、失物招领、拼单搭子和跑腿委托。</p>
-          <span class="notice-time">刚刚</span>
-        </article>
-        <article class="notice-item">
-          <h4>功能提示</h4>
-          <p>收藏的信息可以在个人中心中查看，记得常来看看哦～</p>
-          <span class="notice-time">1天前</span>
-        </article>
-        <article class="notice-item">
-          <h4>安全提醒</h4>
-          <p>线下交易请注意人身和财产安全，建议选择校内公共场所进行当面交易。</p>
-          <span class="notice-time">3天前</span>
+      <div class="section-header">
+        <h3 class="section-title">📢 系统通知</h3>
+        <button
+          v-if="messageStore.systemNotifications.filter(n => !n.read).length > 0"
+          class="btn-mark-all"
+          @click="authStore.userId && messageStore.markAllSystemRead(authStore.userId)"
+        >
+          全部已读
+        </button>
+      </div>
+
+      <LoadingState v-if="messageStore.loading" text="加载消息..." />
+
+      <div v-else-if="messageStore.systemNotifications.length === 0" class="empty">
+        <p class="empty-icon">📭</p>
+        <p>暂无系统通知</p>
+      </div>
+
+      <div v-else class="notice-list card">
+        <article
+          v-for="notif in messageStore.systemNotifications"
+          :key="notif.id"
+          class="notice-item"
+          :class="{ unread: !notif.read }"
+          @click="messageStore.markSystemRead(notif.id)"
+        >
+          <div class="notice-top">
+            <h4>
+              <span v-if="!notif.read" class="unread-dot"></span>
+              {{ notif.title }}
+            </h4>
+            <span class="notice-time">{{ formatMsgTime(notif.time) }}</span>
+          </div>
+          <p>{{ notif.content }}</p>
         </article>
       </div>
     </div>
@@ -38,11 +82,12 @@ const messages = store.messages
     <div class="chat-section">
       <h3 class="section-title">💬 互动消息</h3>
 
-      <div v-if="messages.length > 0" class="msg-list">
+      <div v-if="appStore.messages.length > 0" class="msg-list">
         <div
-          v-for="msg in messages"
+          v-for="msg in appStore.messages"
           :key="msg.id"
           class="msg-item"
+          :class="{ unread: msg.unread > 0 }"
         >
           <span class="msg-avatar">👤</span>
           <div class="msg-body">
@@ -60,120 +105,99 @@ const messages = store.messages
 
       <div v-else class="empty">
         <p class="empty-icon">📭</p>
-        <p>暂无消息</p>
+        <p>暂无互动消息</p>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.page-header {
-  margin-bottom: 20px;
-}
-.page-title {
-  font-size: var(--font-xl);
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-.page-desc {
-  font-size: var(--font-sm);
-  color: var(--color-text-light);
-}
+.page-header { margin-bottom: 20px; }
+.page-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.page-desc { font-size: 14px; color: #909399; }
 
-.section-title {
-  font-size: var(--font-md);
-  font-weight: 600;
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: 10px;
 }
+.section-title { font-size: 16px; font-weight: 600; }
+.btn-mark-all {
+  font-size: 13px;
+  color: #07c160;
+  background: none;
+  border: 1px solid #07c160;
+  padding: 4px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.btn-mark-all:hover { background: #e8f8ef; }
 
-/* ===== 系统通知 ===== */
-.notice-section {
-  margin-bottom: 24px;
-}
-.notice-card {
-  display: flex;
-  flex-direction: column;
-}
+/* 系统通知 */
+.notice-section { margin-bottom: 24px; }
+.notice-list { display: flex; flex-direction: column; }
 .notice-item {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--color-border-light);
-  position: relative;
+  padding: 14px 0;
+  border-bottom: 1px solid #ebeef5;
+  margin: 0 16px;
+  cursor: pointer;
+  transition: background 0.15s;
 }
-.notice-item:last-child {
-  border-bottom: none;
+.notice-item:last-child { border-bottom: none; }
+.notice-item:hover { opacity: 0.8; }
+.notice-item.unread { background: #fcfdfd; }
+.notice-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
 }
-.notice-item h4 {
-  font-size: var(--font-sm);
+.notice-top h4 {
+  font-size: 14px;
   font-weight: 600;
-  margin-bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.unread-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #f56c6c;
+  display: inline-block;
 }
 .notice-item p {
-  font-size: var(--font-sm);
-  color: var(--color-text-secondary);
+  font-size: 13px;
+  color: #606266;
   line-height: 1.5;
 }
-.notice-time {
-  font-size: var(--font-xs);
-  color: var(--color-text-light);
-}
+.notice-time { font-size: 12px; color: #909399; white-space: nowrap; }
 
-/* ===== 互动消息 ===== */
-.chat-section {
-  margin-bottom: 24px;
-}
-.msg-list {
-  display: flex;
-  flex-direction: column;
-}
+/* 互动消息 */
+.chat-section { margin-bottom: 24px; }
+.msg-list { display: flex; flex-direction: column; }
 .msg-item {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  background: var(--color-card);
-  border-radius: var(--radius-sm);
+  background: #fff;
+  border-radius: 8px;
   margin-bottom: 2px;
   cursor: pointer;
   transition: background 0.15s;
 }
-.msg-item:hover {
-  background: #fafafa;
-}
-.msg-avatar {
-  font-size: 40px;
-  flex-shrink: 0;
-}
-.msg-body {
-  flex: 1;
-  min-width: 0;
-}
-.msg-top {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 4px;
-}
-.msg-name {
-  font-size: var(--font-md);
-  font-weight: 500;
-}
-.msg-time {
-  font-size: var(--font-xs);
-  color: var(--color-text-light);
-}
-.msg-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.msg-preview {
-  font-size: var(--font-sm);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.msg-item:hover { background: #fafafa; }
+.msg-item.unread { background: #fcfdfd; }
+.msg-avatar { font-size: 40px; flex-shrink: 0; }
+.msg-body { flex: 1; min-width: 0; }
+.msg-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.msg-name { font-size: 15px; font-weight: 500; }
+.msg-time { font-size: 12px; color: #909399; }
+.msg-bottom { display: flex; justify-content: space-between; align-items: center; }
+.msg-preview { font-size: 13px; color: #606266; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .msg-badge {
-  background: var(--color-danger);
+  background: #f56c6c;
   color: #fff;
   font-size: 11px;
   min-width: 18px;
@@ -185,13 +209,6 @@ const messages = store.messages
   padding: 0 5px;
 }
 
-.empty {
-  text-align: center;
-  padding: 60px 0;
-  color: var(--color-text-light);
-}
-.empty-icon {
-  font-size: 48px;
-  margin-bottom: 8px;
-}
+.empty { text-align: center; padding: 60px 0; color: #909399; }
+.empty-icon { font-size: 48px; margin-bottom: 8px; }
 </style>

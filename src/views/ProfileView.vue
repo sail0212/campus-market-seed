@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { useAppStore } from '@/stores/app'
+import { useAuthStore } from '@/stores/auth'
+import { computed } from 'vue'
 
-const store = useAppStore()
-const user = store.user
+const authStore = useAuthStore()
+const user = computed(() => ({
+  name: authStore.user?.name || '',
+  school: authStore.user?.school || '',
+  published: authStore.userStats.published,
+  sold: authStore.userStats.sold,
+  bought: authStore.userStats.bought,
+}))
 
 const menuItems = [
   { icon: '📦', label: '我的发布', desc: '管理已发布的商品' },

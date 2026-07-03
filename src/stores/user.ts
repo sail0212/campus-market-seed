@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
+import { useAuthStore } from './auth'
 
 /**
- * 用户状态 Store
- * 管理当前登录用户的基本信息（Day5 使用模拟数据，不接入真实登录）
+ * 用户状态 Store（薄封装层）
+ * 委托给 authStore，保持现有代码不变
  */
 export interface UserProfile {
   name: string
@@ -17,59 +18,36 @@ export interface UserProfile {
 }
 
 export const useUserStore = defineStore('user', () => {
-  // ===== 模拟用户数据 =====
-  const user = ref<UserProfile>({
-    name: '小明',
-    avatar: '',
-    school: '某某大学',
-    department: '计算机科学与技术学院',
-    grade: '2024级',
-    published: 16,
-    sold: 8,
-    bought: 5,
-  })
+  const authStore = useAuthStore()
 
-  const isLoggedIn = ref(true) // Day5 阶段固定为已登录
-
-  // ===== Getters =====
-  const displayName = computed(() => user.value.name)
-  const userStats = computed(() => ({
-    published: user.value.published,
-    sold: user.value.sold,
-    bought: user.value.bought,
+  const user = computed<UserProfile>(() => ({
+    name: authStore.user?.name || '',
+    avatar: authStore.user?.avatar || '',
+    school: authStore.user?.school || '',
+    department: authStore.user?.department || '',
+    grade: authStore.user?.grade || '',
+    published: authStore.userStats.published,
+    sold: authStore.userStats.sold,
+    bought: authStore.userStats.bought,
   }))
 
-  // ===== Actions =====
+  const isLoggedIn = computed(() => authStore.isLoggedIn)
+  const displayName = computed(() => authStore.displayName)
+  const userStats = computed(() => authStore.userStats)
+
   function setUser(profile: Partial<UserProfile>) {
-    Object.assign(user.value, profile)
+    authStore.updateProfile(profile as any)
   }
 
   function incrementPublished() {
-    user.value.published++
-  }
-
-  /** 退出登录（Day5 仅置空用户信息） */
-  function logout() {
-    user.value = {
-      name: '',
-      avatar: '',
-      school: '',
-      department: '',
-      grade: '',
-      published: 0,
-      sold: 0,
-      bought: 0,
+    if (user.value) {
+      user.value.published++
     }
-    isLoggedIn.value = false
   }
 
-  return {
-    user,
-    isLoggedIn,
-    displayName,
-    userStats,
-    setUser,
-    incrementPublished,
-    logout,
+  function logout() {
+    authStore.logout()
   }
+
+  return { user, isLoggedIn, displayName, userStats, setUser, incrementPublished, logout }
 })
