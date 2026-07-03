@@ -1,126 +1,103 @@
-Campus Market Seed
+# 校园轻集市
 
-《校园轻集市》AI 辅助前端工程实践课程种子仓库
+## 1. 项目简介
 
-⸻
+"校园轻集市"是一个面向高校校园生活场景的 PC 端 Web App，主要支持二手交易、失物招领、拼单搭子、跑腿委托等功能。项目采用 Vue 3 工程化开发，使用 JSON Server 模拟后端接口，覆盖了从页面骨架搭建到交互优化的完整前端开发流程。
 
-项目简介
+## 2. 技术栈
 
-Campus Market Seed 是《校园轻集市》课程的统一种子仓库（Seed Repository）。
+- **前端框架**: Vue 3（Composition API）
+- **构建工具**: Vite
+- **类型系统**: TypeScript
+- **路由管理**: Vue Router
+- **状态管理**: Pinia
+- **HTTP 请求**: Axios
+- **Mock 服务**: JSON Server
+- **代码规范**: ESLint + Oxlint
 
-本仓库不仅提供 Vue 3 前端项目模板，还包含课程文档、开发规范、AI 协作规范、过程性证据模板以及自动检测框架，为 整个实训提供统一的开发基础。
+## 3. 核心功能
 
-本仓库是所有同学开展项目实践的起点。
+- 首页与导航 — 服务分类入口，平台公告
+- 二手交易 — 商品列表、搜索筛选、收藏、详情页
+- 失物招领 — 失物/招领列表、搜索筛选、详情页
+- 拼单搭子 — 拼单列表、搜索筛选、详情页
+- 跑腿委托 — 委托列表、搜索筛选、详情页
+- 信息发布 — 支持四类业务信息发布，表单校验
+- 用户中心 — 用户资料展示、收藏管理
+- 消息中心 — 消息通知列表
+- 状态反馈 — 加载中、空状态、错误状态、搜索无结果
+- 交互优化 — 收藏切换、搜索防抖、重试加载
 
-⸻
+## 4. 项目运行
 
-项目目标
+### 安装依赖
 
-通过本课程，你将完成一个基于 Vue 3 的校园轻集市前端项目，并体验真实的软件工程开发流程。
+```bash
+npm install
+```
 
-课程重点包括：
+### 启动 Mock 服务
 
-* Vue 3 工程化开发
-* Git 版本管理
-* AI Coding 协作开发
-* 软件工程规范
-* 过程性证据管理
-* 项目验收与自动检测
+```bash
+npm run mock
+```
 
-⸻
+### 启动前端项目
 
-快速开始
+```bash
+npm run dev
+```
 
-首次使用本仓库，请按照以下顺序阅读文档：
+浏览器访问 `http://localhost:5173`
 
-README.md
-    │
-    ▼
-docs/guide/Environment_Setup.md
-    │
-    ▼
-docs/guide/Getting_Started.md
+### 构建项目
 
-随后执行：
+```bash
+npm run build
+```
 
-git clone <课程仓库地址>
-cd campus-market-seed
-nvm use
-pnpm install
-pnpm dev
+## 5. 项目目录说明
 
-浏览器访问：
-
-http://localhost:5173
-
-如果页面显示：
-
-项目启动成功
-
-说明开发环境已经配置完成。
-
-⸻
-
-项目结构
-
+```
 campus-market-seed
-├── docs
-│   ├── ai              # AI 协作规范
-│   ├── evidence        # 每日过程证据
-│   └── guide           # 学生使用指南
-├── scripts             # 自动检测工具
-├── src                 # 项目源码
-└── CHECK_REPORT.md     # 自动检测报告（后续版本启用）
+├── db.json                  # Mock 数据（JSON Server）
+├── src/
+│   ├── api/                 # 接口请求模块（http, trade, lostFound, groupBuy, errand, comment）
+│   ├── components/          # 公共组件（AppHeader, AppLayout, AppNav, ItemCard, EmptyState,
+│   │                          FormField, LoadingState, ErrorState, SearchBar）
+│   ├── router/              # Vue Router 路由配置
+│   ├── stores/              # Pinia 状态管理（user, favorite, app）
+│   ├── types/               # TypeScript 类型定义
+│   ├── utils/               # 工具函数（format）
+│   ├── views/               # 页面组件（Home, Trade, LostFound, GroupBuy, Errand,
+│   │                          Publish, Message, UserCenter, 各业务详情页）
+│   ├── App.vue              # 根组件
+│   └── main.ts              # 应用入口
+├── docs/
+│   ├── ai/                  # AI 协作记录
+│   ├── evidence/            # Day1—Day7 每日证据卡
+│   └── guide/               # 环境配置与快速开始指南
+├── scripts/                 # 数据脚本
+├── CHECK_REPORT.md          # 检测报告
+└── package.json
+```
 
-⸻
+## 6. 每日开发记录
 
-文档导航
+| 阶段 | 内容 |
+|------|------|
+| Day1 | 项目启动与业务梳理 — 环境配置、页面清单、业务分析 |
+| Day2 | 页面骨架与路由导航 — 页面文件、路由配置、公共布局组件 |
+| Day3 | Mock 数据建模与列表渲染 — JSON Server、API 封装、列表页面 |
+| Day4 | 发布表单与数据新增 — 表单校验、数据提交、类型切换 |
+| Day5 | 状态管理与用户中心 — Pinia Store、收藏功能、用户资料 |
+| Day6 | 交互优化与体验完善 — 加载/空/错误状态、搜索防抖、状态机 |
+| Day7 | 综合验收与项目展示 — 功能走查、构建检查、文档归档、AI 复盘 |
 
-文档	说明
-docs/guide/Environment_Setup.md	配置课程开发环境
-docs/guide/Getting_Started.md	Day1 快速开始指南
-docs/ai/AI_Collaboration_Card.md	AI 协作记录规范
-docs/evidence/	每日过程性证据模板
+## 7. AI 协作说明
 
-⸻
+本项目在开发过程中使用 AI Coding 工具（Claude Code）辅助完成页面骨架、Mock 数据、接口封装、表单设计、状态管理和交互优化。
 
-技术栈
+开发者对 AI 生成内容进行了人工审查、修改和取舍，具体过程记录在 `docs/evidence/` 和 `docs/ai/AI_Collaboration_Card.md` 中。
 
-* Vue 3
-* TypeScript
-* Vite
-* Vue Router
-* Pinia
-* ESLint
-* Oxlint
-
-⸻
-
-开发规范
-
-在整个实训过程中，请遵循以下要求：
-
-* 使用 Git 管理项目开发过程；
-* 每完成一个独立功能及时提交 Commit；
-* 合理使用 AI Coding 工具辅助开发；
-* 保留 AI 协作记录；
-* 每天完成对应的 Evidence；
-* 保持项目始终能够正常运行。
-
-⸻
-
-后续版本
-
-后续版本将逐步提供：
-
-* 自动检测工具（Check Engine）
-* 自动评分报告
-* Git 提交分析
-* AI 协作分析
-* 教师验收工具
-
-⸻
-
-License
-
-本仓库仅用于《校园轻集市》课程教学与实践。
+AI 在本项目中承担了"代码生成助手"的角色，而架构决策、业务判断、功能取舍和技术方向始终由开发者主导。

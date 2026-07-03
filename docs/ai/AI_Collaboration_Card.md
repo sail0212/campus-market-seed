@@ -1,140 +1,82 @@
-# AI 协作记录
+# AI Collaboration Card
 
-## Day1 - 2026-06-27
+## 1. 使用的 AI 工具
 
-### 协作内容：项目分析 & Day1 任务
+- **Claude Code**（基于 Claude Sonnet/Opus 模型）
+- 使用场景：代码生成、页面骨架搭建、Mock 数据设计、组件创建、状态管理、交互优化、文档撰写
 
----
+## 2. AI 参与的任务
 
-### Prompt 1: 分析项目目录结构
+| 阶段 | AI 辅助内容 | 人工调整内容 |
+|------|------------|------------|
+| Day1 | 项目结构分析、技术栈解读、main.ts/路由原理解释 | 结合自身 Vue 基础理解，确保真正掌握 |
+| Day2 | 页面骨架生成、路由配置、AppHeader/AppLayout/AppNav 组件 | 检查页面名称和路由路径，调整导航文案 |
+| Day3 | Mock 数据建模、API 封装（http.ts + 4个业务模块）、列表渲染 | 调整字段贴合校园业务场景，补充分类和图片 |
+| Day4 | 发布表单、表单校验逻辑、类型切换 | 删除复杂登录和图片上传，简化为教学适用版本 |
+| Day5 | Pinia Store（user, favorite）、收藏功能、用户中心页面 | 调整状态边界，明确收藏仅前端内存存储 |
+| Day6 | LoadingState/ErrorState/SearchBar 组件、状态机、搜索筛选 | 拒绝过度抽象（useListState composable），拒绝引入额外依赖（VueUse） |
+| Day7 | README 文档、证据卡归档、AI 协作复盘、构建检查 | 独立完成功能走查，确认所有功能可运行 |
 
-**Prompt:**
+## 3. 典型提示词
+
+### 提示词 1（Day6 交互优化）
+
 ```
-请帮我分析 campus-market-seed 项目的目录结构，说明每个目录的用途。
-```
+我正在开发一个名为"校园轻集市"的 PC 端 Vue3 Web App。
+技术栈为 Vue3 + Vite + TypeScript + Vue Router + Pinia + Axios + JSON Server。
 
-**AI 输出（摘要）:**
-- `src/api` — API 接口层，封装后端请求
-- `src/components` — 可复用的 Vue 组件
-- `src/router` — Vue Router 路由配置
-- `src/stores` — Pinia 状态管理
-- `src/views` — 页面级视图组件
-- `src/App.vue` — 根组件
-- `src/main.ts` — 应用入口
-- `docs/` — 课程文档与证据模板
-- `scripts/` — 自动检测工具
-- `public/` — 静态资源目录
-
-**自己的理解:**
-这是 Vue 3 社区推荐的标准工程化目录结构，按功能分层。我需要重点开发 `views`（页面）、`components`（组件）、`stores`（状态管理）、`api`（接口）这几个目录。
-
----
-
-### Prompt 2: 解释 main.ts
-
-**Prompt:**
-```
-请解释下面这段 main.ts 代码的作用：
-
-import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import App from './App.vue'
-import router from './router'
-
-const app = createApp(App)
-app.use(createPinia())
-app.use(router)
-app.mount('#app')
+现在需要完成 Day6：交互优化与体验完善。
+- 为列表页面增加 loading、empty、error 三种状态；
+- 创建 LoadingState.vue 和 ErrorState.vue 组件；
+- 为二手交易页面增加关键词搜索；
+- 优化发布表单的提交中状态和失败提示；
+- 优化收藏按钮的状态展示；
+- 检查并清理明显无用代码。
 ```
 
-**AI 输出（摘要）:**
-1. `createApp(App)` — 创建 Vue 3 应用实例，App.vue 作为根组件
-2. `createPinia()` — 创建 Pinia 状态管理实例，通过 `app.use()` 注册
-3. `router` — 注册路由插件
-4. `app.mount('#app')` — 挂载到 `index.html` 中的 `#app` DOM 节点
+### 提示词 2（Day5 状态管理）
 
-**自己的理解:**
-这是 Vue 3 的标准启动流程：创建实例 → 注册插件 → 挂载 DOM。和 Vue 2 的 `new Vue()` 不同，Vue 3 采用 `createApp` 的工厂函数模式。Pinia 替代了 Vuex，是 Vue 3 官方推荐的状态管理方案。
-
----
-
-### Prompt 3: Router 的作用
-
-**Prompt:**
 ```
-请解释 Vue Router 在这个项目中的作用，为什么首页能显示？
-
-import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '@/views/HomeView.vue'
-
-const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: HomeView,
-    },
-  ],
-})
+继续开发校园轻集市项目。现在要完成 Day5：状态管理与用户中心。
+请：
+1. 创建 Pinia user store — 管理当前用户信息（模拟数据）
+2. 创建 Pinia favorite store — 管理收藏功能
+3. 改造收藏按钮 — 调用 favorite store 的 toggleFavorite
+4. 创建 UserCenterView — 展示用户资料和收藏列表
+5. 收藏支持四种业务类型：二手交易、失物招领、拼单搭子、跑腿委托
 ```
 
-**AI 输出（摘要）:**
-- Router 管理前端路由，使用 HTML5 History 模式
-- `/` 路径映射到 `HomeView` 组件
-- `RouterView` 是路由出口，根据 URL 渲染对应组件
-- 访问 `http://localhost:5173/` 时，匹配到 `/` 路由，渲染 `HomeView`
+## 4. AI 生成内容的问题
 
-**自己的理解:**
-Router 是 SPA 的核心，通过 URL 变化切换页面组件，不需要刷新整个页面。当前只有首页一个路由，后续我需要添加更多路由（如商品列表、商品详情、购物车等）。
+在 7 天开发过程中，AI 生成内容常见以下问题：
 
----
+| 问题类型 | 具体表现 | 出现阶段 |
+|---------|---------|---------|
+| 字段不贴合业务 | Mock 数据字段过于通用，缺乏校园场景特征 | Day3 |
+| 代码过度复杂 | 建议引入 VueUse、骨架屏等，超出教学范围 | Day6 |
+| 引入超范围功能 | 建议添加登录认证、图片上传、聊天等功能 | Day4 |
+| 组件抽象过度 | 建议封装 useListState composable，降低可读性 | Day6 |
+| 生成内容不可直接运行 | import 路径错误、类型定义缺失 | Day3-4 |
+| 忽略教学约束 | AI 不了解课程进度限制，倾向于"大而全" | 全阶段 |
 
-### Prompt 4: 技术栈分析
+## 5. 我的判断与修改
 
-**Prompt:**
-```
-请分析这个项目使用的技术栈，包括：
-- 前端框架
-- 构建工具
-- 类型系统
-- 状态管理
-- 路由方案
-- 代码规范工具
-```
+在 7 天开发中，我形成了以下判断原则：
 
-**AI 输出（摘要）:**
+1. **贴合业务优先**：AI 生成的通用字段（如 name、desc）需要改为校园场景字段（如 物品名称、丢失地点、拼单类型）
+2. **简单优于复杂**：教学项目不需要企业级抽象，300ms 的 setTimeout 防抖优于引入 VueUse
+3. **可控性优先**：用户主动点击"重新加载"优于自动重试 3 次
+4. **保持一致性**：四个业务模块的 API 封装、列表页结构、详情页风格需要统一
+5. **先跑通再优化**：AI 生成代码后先验证能否运行，再考虑改进
 
-| 技术 | 选型 | 说明 |
-|------|------|------|
-| 前端框架 | Vue 3.5 | Composition API |
-| 语言 | TypeScript 6.0 | 类型安全 |
-| 构建工具 | Vite 8.0 | 快速开发服务器 |
-| 状态管理 | Pinia 3.0 | 轻量级状态管理 |
-| 路由 | Vue Router 5.1 | SPA 路由 |
-| 代码检查 | ESLint + Oxlint | 代码规范 |
-| 包管理器 | pnpm 11.9 | 高效依赖管理 |
+## 6. 总结
 
-**自己的理解:**
-这是一个现代化的 Vue 3 工程化项目，采用当前社区主流技术栈。Vite 替代了 Webpack 提供更快的开发体验，Pinia 替代 Vuex 简化状态管理，TypeScript 保障类型安全。
+AI（Claude Code）在本项目中显著提高了代码生成效率——页面骨架、Mock 数据、API 封装、组件创建等重复性工作，AI 可以在几分钟内完成初版。但以下部分仍然必须由开发者自己理解和判断：
 
----
+- **业务理解**：校园生活场景的字段、流程、分类需要人工定义
+- **架构决策**：选择哪些技术、拒绝哪些方案，需要开发者权衡
+- **质量控制**：AI 生成代码无法保证直接可运行，需要人工审查路径、类型、引用
+- **取舍能力**：AI 倾向于"多做"，开发者需要学会"不做"——明确什么是 Day N 的范围，什么留到后续版本
+- **表达能力**：项目展示、文档撰写、答辩说明，必须由开发者用自己的语言表达
 
-### 最终结论
-
-通过 AI 协作，我快速理解了项目的技术架构和代码结构。AI 帮助我：
-- 快速梳理项目目录结构
-- 理解核心代码逻辑
-- 了解技术选型的原因
-
-但在理解过程中，我也需要结合自己的 Vue 基础知识进行判断，确保真正理解而非照搬 AI 输出。
-
----
-
-### 验证记录
-
-- ✅ 项目能够正常运行 (`pnpm dev`)
-- ✅ 浏览器访问 `http://localhost:5173` 显示"项目启动成功"
-- ✅ 理解 main.ts 启动流程
-- ✅ 理解 Router 工作原理
-- ✅ 理解项目目录结构
+AI 是高效的"代码助手"，但项目的方向、质量和表达，始终由开发者主导。
